@@ -320,8 +320,9 @@
 
   /** Path di una barra verticale con angoli superiori smussati (r) */
   function barPathV(x, y, w, h, r) {
-    if (h <= 0 || w <= 0) return "M" + x + "," + (y + h) + "h" + w + "v0h" + (-w) + "Z";
-    r = Math.min(r, w / 2, h);
+    if (w <= 0) w = 0;
+    if (h <= 0) { y = y + h; h = 0; }
+    r = Math.max(0, Math.min(r, w / 2, h));
     return "M" + x + "," + (y + h) +
       "V" + (y + r) + "Q" + x + "," + y + " " + (x + r) + "," + y +
       "H" + (x + w - r) + "Q" + (x + w) + "," + y + " " + (x + w) + "," + (y + r) +
@@ -329,8 +330,8 @@
   }
   /** Path di una barra orizzontale con angoli destri smussati */
   function barPathH(x, y, w, h, r) {
-    if (w <= 0) return "M" + x + "," + y + "h0v" + h + "h0Z";
-    r = Math.min(r, h / 2, w);
+    if (w <= 0) w = 0;
+    r = Math.max(0, Math.min(r, h / 2, w));
     return "M" + x + "," + y +
       "H" + (x + w - r) + "Q" + (x + w) + "," + y + " " + (x + w) + "," + (y + r) +
       "V" + (y + h - r) + "Q" + (x + w) + "," + (y + h) + " " + (x + w - r) + "," + (y + h) +
