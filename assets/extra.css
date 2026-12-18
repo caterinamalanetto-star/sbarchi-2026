@@ -119,3 +119,26 @@
 @keyframes gesture{from{transform:rotate(10deg)}to{transform:rotate(-25deg)}}
 
 line.grid{stroke:var(--rule);stroke-width:1;shape-rendering:crispEdges}text.tick{font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
+/* ---- illustrazioni sbarchi ---- */
+.art.art2{max-width:620px;border-radius:10px}
+.art2 .rock2{transform-box:fill-box;transform-origin:50% 100%;animation:rock2 4s ease-in-out infinite}@keyframes rock2{25%{transform:translateY(-1.500px) rotate(-1.500deg)}75%{transform:translateY(1px) rotate(1.500deg)}}
+.art2 .rock3{transform-box:fill-box;transform-origin:50% 100%;animation:rock2 5s ease-in-out infinite}
+.art2 .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3s ease-in-out infinite}@keyframes sway{50%{transform:rotate(3deg)}}
+.art2 .patrol{animation:patrol 28s linear infinite}@keyframes patrol{from{transform:translateX(-60px)}to{transform:translateX(340px)}}
+.art2 .wake{animation:blink 1.200s ease-in-out infinite}
+.art2 .blink2{animation:blink 1s steps(2) infinite}
+.art2 .beam{transform-origin:0 0;animation:beam 5s ease-in-out infinite}@keyframes beam{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(-1);opacity:.9}49%,51%{opacity:.2}}
+.art2 .glow2{animation:blink 2.500s ease-in-out infinite}
+.art2 .fly2{animation:fly2 26s linear infinite}@keyframes fly2{from{transform:translateX(-200px)}to{transform:translateX(220px)}}
+.art2 .flap{transform-box:fill-box;transform-origin:50% 50%;animation:flap .6s ease-in-out infinite alternate}@keyframes flap{to{transform:scaleY(-.6)}}
+.art2 .wv1{animation:wave 9s linear infinite}.art2 .wv2{animation:wave 7s linear infinite}.art2 .wv3{animation:wave 5s linear infinite}.art2 .wv4{animation:wave 4s linear infinite}
+@keyframes wave{to{transform:translateX(40px)}}
+.art2 .pass2{animation:pass2 14s linear infinite;transform:translateX(-40px)}@keyframes pass2{0%{transform:translateX(30px);opacity:0}4%{opacity:1}60%{transform:translateX(222px);opacity:1}64%,100%{transform:translateX(232px);opacity:0}}
+.art2 .lg1,.art2 .lg2,.art2 .ar1,.art2 .ar2{transform-box:view-box}
+.art2 .lg1{transform-origin:0 -22px;animation:leg2 .7s ease-in-out infinite alternate}.art2 .lg2{transform-origin:0 -22px;animation:leg2 .7s ease-in-out infinite alternate-reverse}
+.art2 .ar1{transform-origin:0 -40px;animation:leg2 .7s ease-in-out infinite alternate-reverse}.art2 .ar2{transform-origin:0 -40px;animation:leg2 .7s ease-in-out infinite alternate}
+@keyframes leg2{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+.art2 .step2{animation:step2 .35s ease-in-out infinite alternate}@keyframes step2{to{transform:translateY(-1.200px)}}
+.art2 .wavehand .ar1{animation:hello 1s ease-in-out infinite alternate;transform-origin:0 -40px}@keyframes hello{from{transform:rotate(-150deg)}to{transform:rotate(-110deg)}}
+.art2 .wavehand .lg1,.art2 .wavehand .lg2,.art2 .wavehand .ar2{animation:none}
+@media (prefers-reduced-motion:reduce){.art2 *{animation:none!important}.art2 .pass2{transform:translateX(120px)}}
