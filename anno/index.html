@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Il 2026 rivisto in un minuto, giorno per giorno – Radar QN</title>
+<title>Arrivi dimezzati, morti quasi uguali: il 2026 in un minuto – Radar QN</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
 <link rel="stylesheet" href="../assets/radar.css">
 <link rel="stylesheet" href="../assets/extra.css">
@@ -15,33 +15,40 @@
 .boats{display:flex;flex-wrap:wrap-reverse;align-content:flex-start;gap:3px;min-height:20px}.boats i{width:16px;height:10px;color:var(--grey-5);opacity:.45}.boats i.on{opacity:1}.boats i svg{display:block;width:100%;height:100%;fill:currentColor}
 .boats i.on{color:var(--grey-3);animation:sail .9s ease-out both,bob 2.6s ease-in-out .9s infinite}.boats i:nth-child(3n+1).on{animation-delay:0s,1.3s}.boats i:nth-child(3n+2).on{animation-delay:0s,.5s}@keyframes sail{from{opacity:0;transform:translateY(14px)}60%{opacity:1}to{transform:translateY(0)}}@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.5px) rotate(-3deg)}}@media (prefers-reduced-motion:reduce){.boats i.on{animation:none}}.lane.now .boats i.on{color:var(--red)}
 @media (max-width:519px){.boats i{width:12px;height:8px}}
+.lane__h small{font:400 12px var(--sans);color:var(--ink-2)}.lane__d{display:flex;align-items:center;gap:10px;margin-top:8px}.lane__d>span{flex:none;width:150px;font-size:12px;color:var(--ink-2)}.lane__d b{font:700 16px var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+.dead{display:flex;flex-wrap:wrap;gap:2px}.dead i{width:5px;height:5px;border-radius:50%;background:var(--grey-5)}.dead i.on{background:var(--ink);animation:drop .5s ease-out both}@keyframes drop{from{transform:scale(2.2);opacity:0}}@media (prefers-reduced-motion:reduce){.dead i.on{animation:none}}
+@media (max-width:519px){.lane__d{flex-direction:column;align-items:flex-start;gap:4px}}
+.facts b span{font:inherit;color:inherit;font-size:inherit}.facts b span.hot,.hot{color:var(--red)}.vs{font:400 13px var(--sans);color:var(--ink-2)}.pace{margin:14px 0 0;font:500 15px/1.45 var(--sans)}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.facts div{border-top:3px solid var(--rule);padding-top:6px}.facts b{display:block;font:700 26px var(--sans);font-variant-numeric:tabular-nums}.facts span{font-size:12px;color:var(--ink-2)}
 @media (max-width:519px){.facts{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <main class="radar">
-<header><h1 class="r-title">Il 2026 rivisto in un minuto, giorno per giorno</h1><p class="r-sub">Persone sbarcate in Italia dal 1° gennaio al 18 dicembre, nel 2025 e nel 2026. Premi play: ogni barchetta vale 500 persone</p></header>
+<header><h1 class="r-title">Arrivi dimezzati, morti quasi uguali: il 2026 in un minuto</h1><p class="r-sub">Persone sbarcate in Italia e morti e dispersi nel Mediterraneo centrale, giorno per giorno, nel 2025 e nel 2026. Ogni barchetta vale 500 persone arrivate, ogni pallino 10 morti o dispersi</p></header>
 <div class="ctl"><button type="button" id="play" aria-label="Avvia">▶</button><input type="range" id="t" min="0" max="351" value="0" aria-label="Giorno dell’anno"><span id="day">1 gennaio</span></div>
 <div class="lanes">
- <div class="lane"><div class="lane__h"><b>2025</b><span id="n25">0</span></div><div class="boats" id="b25"></div></div>
- <div class="lane now"><div class="lane__h"><b>2026</b><span id="n26">0</span></div><div class="boats" id="b26"></div></div>
+ <div class="lane"><div class="lane__h"><b>2025</b><span><span id="n25">0</span> <small>arrivati</small></span></div><div class="boats" id="b25"></div><div class="lane__d"><span><b id="d25">0</b> morti e dispersi</span><div class="dead" id="x25"></div></div></div>
+ <div class="lane now"><div class="lane__h"><b>2026</b><span><span id="n26">0</span> <small>arrivati</small></span></div><div class="boats" id="b26"></div><div class="lane__d"><span><b id="d26">0</b> morti e dispersi</span><div class="dead" id="x26"></div></div></div>
 </div>
-<div class="facts"><div><b>186</b><span>persone sbarcate in media ogni giorno nel 2025</span></div><div><b>87</b><span>persone sbarcate in media ogni giorno nel 2026</span></div><div><b id="gap">0</b><span>la differenza tra i due anni alla data scelta</span></div></div>
-<p class="r-note">Le medie giornaliere sono calcolate sul periodo 1° gennaio-18 dicembre. Dentro ogni mese gli arrivi sono distribuiti in modo uniforme: il grafico mostra l’andamento, non i singoli sbarchi.</p>
-<footer class="r-foot"><span>Fonte: Ministero dell’Interno, Cruscotti statistici al 31 dicembre 2025 e al 18 dicembre 2026</span><span>Elaborazione Radar – QN</span></footer>
+<div class="facts"><div><b>186</b><span>persone sbarcate in media ogni giorno nel 2025</span></div><div><b>87</b><span>persone sbarcate in media ogni giorno nel 2026</span></div><div><b><span id="r25">–</span> <small class="vs">e</small> <span id="r26" class="hot">–</span></b><span>arrivati per ogni morto o disperso alla data scelta, nel 2025 e nel 2026</span></div></div>
+<p class="pace">Nel 2026 è arrivata in Italia in media una persona ogni 17 minuti. Lungo la rotta è morta o scomparsa in media una persona ogni 7 ore.</p>
+<p class="r-note">Arrivi fino al 18 dicembre, morti e dispersi fino al 15 dicembre, ultimo dato Oim disponibile. Le medie sono calcolate su questi periodi. Dentro ogni mese i valori sono distribuiti in modo uniforme: il grafico mostra l’andamento, non i singoli eventi.</p>
+<footer class="r-foot"><span>Fonte: Ministero dell’Interno, Cruscotti statistici al 31 dicembre 2025 e al 18 dicembre 2026; Oim, Missing Migrants Project (dati al 15 dicembre 2026)</span><span>Elaborazione Radar – QN</span></footer>
 </main>
 <script>
 (function(){
 var R=Radar,$=function(s){return document.querySelector(s)};
-R.loadCSV("../data/anno.csv").then(function(rows){
+Promise.all([R.loadCSV("../data/anno.csv"),R.loadCSV("../data/morti.csv")]).then(function(res){var rows=res[0],MO=res[1];
 var MN=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"],cum={"2025":[0],"2026":[0]},lab=[];
+var cd={"2025":[0],"2026":[0]},DEC25=9;MO.forEach(function(r,i){var g=i<11?R.num(rows[i].Giorni):15;["2025","2026"].forEach(function(y){var tot=i===11&&y==="2025"?DEC25:R.num(r[y]);for(var k=0;k<R.num(rows[i].Giorni);k++)cd[y].push(cd[y][cd[y].length-1]+(k<g?tot/g:0))})});
 rows.forEach(function(r,i){var g=R.num(r.Giorni);["2025","2026"].forEach(function(y){var v=R.num(r[y])/g;for(var k=0;k<g;k++)cum[y].push(cum[y][cum[y].length-1]+v)});for(var k=1;k<=g;k++)lab.push(k+" "+MN[i])});
 var tot={"2025":cum["2025"][352],"2026":cum["2026"][352]},B="<svg viewBox='0 0 24 14'><path d='M2 7h20l-4 6H5z'/><circle cx='8' cy='4' r='2'/><circle cx='13' cy='4' r='2'/><circle cx='18' cy='4' r='2'/></svg>",max=Math.ceil(tot["2025"]/500);
+["2025","2026"].forEach(function(y){var el=$("#x"+y.slice(2)),n=Math.ceil(cd[y][352]/10);for(var i=0;i<n;i++)el.appendChild(document.createElement("i"))});
 ["2025","2026"].forEach(function(y){var el=$("#b"+y.slice(2)),n=Math.ceil(tot[y]/500);for(var i=0;i<n;i++){var s=document.createElement("i");s.innerHTML=B;el.appendChild(s)}});
 var day=0,playing=false,last=0,acc=0;
 function set(d){day=Math.max(0,Math.min(351,d));$("#t").value=Math.floor(day);var di=Math.floor(day)+1;
  ["2025","2026"].forEach(function(y){var v=cum[y][di];$("#n"+y.slice(2)).textContent=R.fmt(v);var on=Math.floor(v/500);[].forEach.call($("#b"+y.slice(2)).children,function(b,i){b.classList.toggle("on",i<on)})});
- $("#day").textContent=lab[di-1];$("#gap").textContent=R.fmt(cum["2025"][di]-cum["2026"][di])}
+ $("#day").textContent=lab[di-1];["2025","2026"].forEach(function(y){var t=y.slice(2),dv=cd[y][di];$("#d"+t).textContent=R.fmt(dv);var on=Math.floor(dv/10);[].forEach.call($("#x"+t).children,function(b,i){b.classList.toggle("on",i<on)});$("#r"+t).textContent=dv>=1?R.fmt(cum[y][di]/dv):"–"})}
 function loop(t){if(!playing)return;if(!last)last=t;day+= (t-last)/1000*352/60;last=t;if(day>=351){set(351);stop();return}set(day);requestAnimationFrame(loop)}
 function stop(){playing=false;$("#play").textContent="▶";$("#play").setAttribute("aria-label","Avvia")}
 function start(){if(day>=351)day=0;playing=true;last=0;$("#play").textContent="❚❚";$("#play").setAttribute("aria-label","Pausa");requestAnimationFrame(loop)}
