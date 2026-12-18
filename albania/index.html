@@ -29,7 +29,7 @@
  <div class="card" id="card" aria-live="polite"></div>
 </div>
 <div class="nav"><button type="button" id="prev" aria-label="Tappa precedente">‹</button><div class="dots" id="dots"></div><button type="button" id="next" aria-label="Tappa successiva">›</button></div>
-<div class="count"><div><b id="c1">0</b><span>persone portate in Albania dal mare</span></div><div><b id="c2">0</b><span>uomini trasferiti dai Cpr italiani a Gjader (dato del Viminale)</span></div></div>
+<div class="count"><div><b id="c1">0</b><span>persone portate in Albania dal mare</span></div><div><b id="c2">0</b><span>uomini trasferiti a Gjader dai Cpr italiani</span></div></div>
 <footer class="r-foot"><span>Fonte: Amnesty International, «Italy: extraterritorial migration detention and human rights obligations», agosto 2026 (con dati del ministero dell’Interno)</span><span>Elaborazione Radar – QN</span></footer>
 </main>
 <script>
@@ -43,7 +43,8 @@ var S=[
  {d:"28 gennaio 2025",t:"Il terzo viaggio, l’ultimo dal mare",x:"La Cassiopea trasferisce 49 uomini. La corte d’appello di Roma non convalida i trattenimenti e i trasferimenti dal mare si fermano. In tutto sono state portate in Albania 74 persone.",m:"ship",c1:74,c2:0},
  {d:"Marzo-aprile 2025",t:"Gjader diventa un Cpr",x:"Un decreto cambia la funzione del centro: Gjader ospita uomini già trattenuti in Italia con un ordine di espulsione, trasferiti in aereo. Il primo trasferimento è dell’11 aprile.",m:"plane",c1:74,c2:0},
  {d:"11 novembre 2025",t:"237 trasferimenti",x:"Secondo il Viminale, a Gjader sono stati trasferiti 237 uomini, circa la metà nordafricani. Tra aprile e novembre il ministero registra 54 «eventi critici» sanitari, tra cui atti di autolesionismo.",m:"plane",c1:74,c2:237},
- {d:"Giugno-agosto 2026",t:"Il Patto europeo e il rapporto di Amnesty",x:"Con l’entrata in vigore del Patto Ue su migrazione e asilo il governo indica di voler tornare all’uso originario dei centri. Amnesty International chiede di chiudere l’accordo. Il costo stimato è di oltre 670 milioni di euro fino al 2028, di cui 74 per costruire i centri.",m:null,c1:74,c2:237}];
+ {d:"Aprile 2026",t:"Circa 536 in un anno",x:"Una delegazione di parlamentari di Fratelli d’Italia visita i centri e riferisce che in un anno dai centri sono passate circa 536 persone, descritte come «con profili di altissima pericolosità sociale». Non c’è un controllo dei giudici sui trasferimenti, osserva Amnesty.",m:"plane",c1:74,c2:536},
+ {d:"Giugno-agosto 2026",t:"Il Patto europeo e il rapporto di Amnesty",x:"Con l’entrata in vigore del Patto Ue su migrazione e asilo il governo indica di voler tornare all’uso originario dei centri. Amnesty International chiede di chiudere l’accordo. Il costo stimato è di oltre 670 milioni di euro fino al 2028, di cui 74 per costruire i centri.",m:null,c1:74,c2:536}];
 var i=0,proj,svg,W=0;
 $("#dots").innerHTML=S.map(function(s,k){return "<button type='button' aria-label='"+s.d+"'></button>"}).join("");
 $("#tl").innerHTML=S.map(function(s){return "<span>"+s.d.replace(/^\d+ /,"").replace("Marzo-aprile ","").replace("Giugno-agosto ","")+"</span>"}).join("");
