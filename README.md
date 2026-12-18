@@ -5,6 +5,9 @@
 - [Le rotte e i Paesi di partenza](https://caterinamalanetto-star.github.io/sbarchi-2026/rotte/)
 - [Chi arriva in Italia](https://caterinamalanetto-star.github.io/sbarchi-2026/chi/)
 - [Morti e dispersi nel Mediterraneo centrale](https://caterinamalanetto-star.github.io/sbarchi-2026/morti/)
+- [Il 2026 rivisto in un minuto](https://caterinamalanetto-star.github.io/sbarchi-2026/anno/)
+- [La traversata, da Zuwara a Lampedusa](https://caterinamalanetto-star.github.io/sbarchi-2026/viaggio/)
+- [Le rotte verso l’Europa](https://caterinamalanetto-star.github.io/sbarchi-2026/europa/)
 - [I centri in Albania](https://caterinamalanetto-star.github.io/sbarchi-2026/albania/)
 
 Fonti: ministero dell’Interno, Unhcr, Oim, Frontex, Amnesty International. Dati in `data/`.

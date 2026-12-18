@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il 2026 rivisto in un minuto, giorno per giorno – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/extra.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>.ctl{display:flex;align-items:center;gap:12px;margin-top:18px}.ctl button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:15px;cursor:pointer}
+.ctl input{flex:1;accent-color:var(--red)}.ctl span{flex:none;min-width:96px;font:700 14px var(--sans);text-align:right}
+.lanes{display:grid;gap:14px;margin-top:16px}.lane__h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--rule);margin-bottom:6px}.lane__h b{font:700 15px var(--sans)}.lane__h span{font:700 26px var(--sans);font-variant-numeric:tabular-nums}.lane.now .lane__h span{color:var(--red)}
+.boats{display:flex;flex-wrap:wrap;gap:3px;min-height:20px}.boats i{width:16px;height:10px;color:var(--grey-5);transition:color .2s,transform .3s}.boats i svg{display:block;width:100%;height:100%;fill:currentColor}
+.boats i.on{color:var(--grey-3);transform:translateY(0)}.lane.now .boats i.on{color:var(--red)}
+@media (max-width:519px){.boats i{width:12px;height:8px}}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.facts div{border-top:3px solid var(--rule);padding-top:6px}.facts b{display:block;font:700 26px var(--sans);font-variant-numeric:tabular-nums}.facts span{font-size:12px;color:var(--ink-2)}
+@media (max-width:519px){.facts{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">Il 2026 rivisto in un minuto, giorno per giorno</h1><p class="r-sub">Persone sbarcate in Italia dal 1° gennaio al 18 dicembre, nel 2025 e nel 2026. Premi play: ogni barchetta vale 500 persone</p></header>
+<div class="ctl"><button type="button" id="play" aria-label="Avvia">▶</button><input type="range" id="t" min="0" max="351" value="0" aria-label="Giorno dell’anno"><span id="day">1 gennaio</span></div>
+<div class="lanes">
+ <div class="lane"><div class="lane__h"><b>2025</b><span id="n25">0</span></div><div class="boats" id="b25"></div></div>
+ <div class="lane now"><div class="lane__h"><b>2026</b><span id="n26">0</span></div><div class="boats" id="b26"></div></div>
+</div>
+<div class="facts"><div><b>186</b><span>persone sbarcate in media ogni giorno nel 2025</span></div><div><b>87</b><span>persone sbarcate in media ogni giorno nel 2026</span></div><div><b id="gap">0</b><span>la differenza tra i due anni alla data scelta</span></div></div>
+<p class="r-note">Le medie giornaliere sono calcolate sul periodo 1° gennaio-18 dicembre. Dentro ogni mese gli arrivi sono distribuiti in modo uniforme: il grafico mostra l’andamento, non i singoli sbarchi.</p>
+<footer class="r-foot"><span>Fonte: Ministero dell’Interno, Cruscotti statistici al 31 dicembre 2025 e al 18 dicembre 2026</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar,$=function(s){return document.querySelector(s)};
+R.loadCSV("../data/anno.csv").then(function(rows){
+var MN=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"],cum={"2025":[0],"2026":[0]},lab=[];
+rows.forEach(function(r,i){var g=R.num(r.Giorni);["2025","2026"].forEach(function(y){var v=R.num(r[y])/g;for(var k=0;k<g;k++)cum[y].push(cum[y][cum[y].length-1]+v)});for(var k=1;k<=g;k++)lab.push(k+" "+MN[i])});
+var tot={"2025":cum["2025"][352],"2026":cum["2026"][352]},B="<svg viewBox='0 0 24 14'><path d='M2 7h20l-4 6H5z'/><circle cx='8' cy='4' r='2'/><circle cx='13' cy='4' r='2'/><circle cx='18' cy='4' r='2'/></svg>",max=Math.ceil(tot["2025"]/500);
+["2025","2026"].forEach(function(y){var el=$("#b"+y.slice(2)),n=Math.ceil(tot[y]/500);for(var i=0;i<n;i++){var s=document.createElement("i");s.innerHTML=B;el.appendChild(s)}});
+var day=0,playing=false,last=0,acc=0;
+function set(d){day=Math.max(0,Math.min(351,d));$("#t").value=Math.floor(day);var di=Math.floor(day)+1;
+ ["2025","2026"].forEach(function(y){var v=cum[y][di];$("#n"+y.slice(2)).textContent=R.fmt(v);var on=Math.floor(v/500);[].forEach.call($("#b"+y.slice(2)).children,function(b,i){b.classList.toggle("on",i<on)})});
+ $("#day").textContent=lab[di-1];$("#gap").textContent=R.fmt(cum["2025"][di]-cum["2026"][di])}
+function loop(t){if(!playing)return;if(!last)last=t;day+= (t-last)/1000*352/60;last=t;if(day>=351){set(351);stop();return}set(day);requestAnimationFrame(loop)}
+function stop(){playing=false;$("#play").textContent="▶";$("#play").setAttribute("aria-label","Avvia")}
+function start(){if(day>=351)day=0;playing=true;last=0;$("#play").textContent="❚❚";$("#play").setAttribute("aria-label","Pausa");requestAnimationFrame(loop)}
+$("#play").onclick=function(){playing?stop():start()};
+$("#t").oninput=function(){stop();set(+this.value)};
+set(0);R.onFirstView($(".lanes"),function(){if(R.reduced)set(351);else start()});
+}).catch(function(e){R.fail(".lanes",e)});
+})();
+</script>
+</body>
+</html>

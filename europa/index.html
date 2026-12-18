@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le rotte verso l’Europa: l’Italia cala, le Canarie raddoppiano – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/extra.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>:root{--sea:#e8f0fb;--land:#d9dbde}:root[data-theme="dark"]{--sea:#16212e;--land:#2c2e30}
+.map{margin-top:12px;border-radius:12px;overflow:hidden}.lab{font:12px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px}
+.ctl{display:flex;align-items:center;gap:12px;margin-top:14px}.ctl>button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);cursor:pointer}.ctl .seg{margin:0}.seg--small button{padding:4px 12px;font-size:12px}</style>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">Le rotte verso l’Europa: l’Italia cala, le Canarie raddoppiano</h1><p class="r-sub">Attraversamenti irregolari delle frontiere esterne Ue per rotta, gennaio-novembre. Premi play per vedere il passaggio dal 2025 al 2026</p></header>
+<div class="ctl"><button type="button" id="play" aria-label="Avvia">▶</button><div class="seg seg--small" id="yr"><button data-y="0" aria-pressed="false">2025</button><button data-y="1" aria-pressed="true">2026</button></div></div>
+<div id="map" class="map"></div>
+<p class="detail" id="det" aria-live="polite">Tocca una bolla per i dettagli della rotta.</p>
+<p class="r-chart__head" style="margin-top:22px">Il balzo delle Canarie</p><p class="r-chart__sub">Attraversamenti sulla rotta dell’Africa occidentale, per mese del 2026</p>
+<div id="can"></div>
+<p class="r-note">Dati preliminari Frontex: la stessa persona può essere contata più volte. I valori del 2025 sono ricavati dalle variazioni percentuali indicate da Frontex e sono quindi approssimati. Fino ad agosto la rotta atlantica è rimasta intorno ai mille attraversamenti al mese o meno.</p>
+<footer class="r-foot"><span>Fonte: Frontex, comunicato dell’11 dicembre 2026 (dati preliminari)</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar,$=function(s){return document.querySelector(s)};
+Promise.all([fetch("../data/mediterraneo.json").then(function(r){return r.json()}),R.loadCSV("../data/rotte-ue.csv")]).then(function(res){
+var geo=res[0],U=res[1].map(function(r){var v=R.num(r.Attraversamenti),c=R.num(r.Variazione);return {n:r.Rotta,v:[Math.round(v/(1+c/100)/100)*100,v],c:c,p:[(R.num(r.Lon1)+R.num(r.Lon2))/2,(R.num(r.Lat1)+R.num(r.Lat2))/2],from:r.Da,to:r.Verso}}),yr=1,W=0,bub;
+function draw(w){W=w;var narrow=w<520,h=narrow?320:420,box=d3.select("#map").html(""),proj=d3.geoMercator().fitExtent([[0,0],[w,h]],{type:"MultiPoint",coordinates:[[-19,12.5],[37,46.5]]}),path=d3.geoPath(proj);
+ var svg=box.append("svg").attr("width",w).attr("height",h).attr("role","img").attr("aria-label","Bolle proporzionali agli attraversamenti per rotta nel 2025 e nel 2026");
+ svg.append("rect").attr("width",w).attr("height",h).style("fill","var(--sea)");
+ svg.append("g").selectAll("path").data(geo.features).join("path").attr("d",path).style("fill","var(--land)").style("stroke","var(--bg)").style("stroke-width",.6);
+ var r=d3.scaleSqrt().domain([0,63000]).range([0,narrow?44:62]);
+ bub=svg.selectAll("g.b").data(U).join("g").attr("class","b").attr("transform",function(d){var q=proj(d.p);return "translate("+q[0]+","+q[1]+")"}).style("cursor","pointer").on("click pointerenter",function(e,d){info(d)});
+ bub.append("circle").style("fill",function(d){return d.c>0?"var(--red)":"var(--blue)"}).style("fill-opacity",.55).style("stroke",function(d){return d.c>0?"var(--red)":"var(--blue)"}).style("stroke-width",1.5);
+ bub.append("text").attr("class","lab").attr("text-anchor","middle").attr("dy",4).style("font-weight",700);
+ bub.r=r;set(yr,0)}
+function set(y,dur){yr=y;[].forEach.call(document.querySelectorAll("#yr button"),function(b){b.setAttribute("aria-pressed",+b.dataset.y===y)});
+ bub.select("circle").transition().duration(R.reduced?0:dur).attr("r",function(d){return bub.r(d.v[y])});
+ bub.select("text").text(function(d){return R.fmt(d.v[y])})}
+function info(d){$("#det").innerHTML="<b>"+d.n+"</b>, da "+d.from+" verso "+d.to+": circa "+R.fmt(d.v[1])+" attraversamenti nel 2026 contro circa "+R.fmt(d.v[0])+" nel 2025 ("+(d.c>0?"+":"")+d.c+"%)."}
+R.responsive("#map",function(w){draw(w)});
+[].forEach.call(document.querySelectorAll("#yr button"),function(b){b.onclick=function(){set(+b.dataset.y,900)}});
+$("#play").onclick=function(){set(0,0);setTimeout(function(){set(1,1600)},500)};
+R.onFirstView($("#map"),function(){set(0,0);setTimeout(function(){set(1,1600)},700)});
+R.responsive("#can",function(w,phase){var d=[["set",2100],["ott",5100],["nov",16700]],h=170,box=d3.select("#can").html(""),svg=box.append("svg").attr("width",w).attr("height",h),x=d3.scaleBand().domain(d.map(function(r){return r[0]})).range([0,Math.min(w,360)]).padding(.3),y=d3.scaleLinear().domain([0,17500]).range([h-22,14]);
+ d.forEach(function(r,i){var b=svg.append("path").style("fill",i===2?"var(--red)":"var(--red-4)");R.enter(b,phase,function(s){s.attr("d",R.barPathV(x(r[0]),y(0),x.bandwidth(),0,2))},function(s){s.attr("d",R.barPathV(x(r[0]),y(r[1]),x.bandwidth(),y(0)-y(r[1]),2))},i*200);
+  svg.append("text").attr("x",x(r[0])+x.bandwidth()/2).attr("y",y(r[1])-5).attr("text-anchor","middle").style("font-size","12px").style("font-weight",700).text("circa "+R.fmt(r[1]));
+  svg.append("text").attr("x",x(r[0])+x.bandwidth()/2).attr("y",h-6).attr("text-anchor","middle").style("font-size","12px").style("fill","var(--ink-2)").text(["settembre","ottobre","novembre"][i])})});
+}).catch(function(e){R.fail("#map",e)});
+})();
+</script>
+</body>
+</html>

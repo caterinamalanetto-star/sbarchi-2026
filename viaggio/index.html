@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La traversata, da Zuwara a Lampedusa – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/extra.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>:root{--sea:#e8f0fb;--land:#d9dbde;--land-hi:#c3c7cc;--land-lib:#e2d6c3}:root[data-theme="dark"]{--sea:#16212e;--land:#2c2e30;--land-hi:#3a3d41;--land-lib:#4a4236}
+.lab{font:12px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px}
+.vg{display:flex;gap:16px;margin-top:16px;align-items:stretch}.vmap{flex:0 0 auto;border-radius:12px;overflow:hidden}@media (max-width:519px){.vg{flex-direction:column}}
+.card{flex:1;border:1px solid var(--rule);border-radius:12px;padding:14px;background:var(--tip-bg)}.card.in{animation:in .4s}.card small{display:block;color:var(--red);font-weight:700;font-size:12px}.card b{display:block;font:700 20px/1.2 var(--serif);margin:4px 0 8px}.card p{margin:0;font-size:14px;line-height:1.5}
+.nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}.nav>button{width:40px;height:40px;border-radius:50%;border:1px solid var(--ink);background:none;color:var(--ink);font-size:22px;cursor:pointer}.nav>button:disabled{opacity:.25;cursor:default}
+.dots{display:flex;gap:6px}.dots button{width:10px;height:10px;border-radius:50%;border:0;background:var(--grey-4);cursor:pointer;padding:0}.dots button.on{background:var(--red);transform:scale(1.3)}
+.pop{animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}@keyframes pop{from{opacity:0;transform:scale(.2)}}.pop{transform-box:fill-box;transform-origin:center}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}</style>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">La traversata, da Zuwara a Lampedusa</h1><p class="r-sub">Il percorso di chi parte dalla Libia verso l’Italia, tappa per tappa, con i dati del 2026</p></header>
+<div class="vg"><div id="map" class="vmap"></div><div class="card" id="card" aria-live="polite"></div></div>
+<div class="nav"><button type="button" id="prev" aria-label="Tappa precedente">‹</button><div class="dots" id="dots"></div><button type="button" id="next" aria-label="Tappa successiva">›</button></div>
+<footer class="r-foot"><span>Fonte: Tgcom24, 18 dicembre 2026; Unhcr, Italy weekly sea arrivals update al 13 dicembre 2026; Oim, Missing Migrants Project; Dossier Viminale 2026. Distanza calcolata in linea d’aria</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar,$=function(s){return document.querySelector(s)};
+fetch("../data/mediterraneo.json").then(function(r){return r.json()}).then(function(geo){
+var Z=[12.08,32.93],ZA=[12.73,32.76],L=[12.61,35.5];
+var PORTI=[["Lampedusa",12.61,35.5],["Pozzallo",14.85,36.73],["Augusta",15.22,37.23],["Pantelleria",11.94,36.83],["Sant’Antioco",8.45,39.07],["Taranto",17.23,40.47],["Bari",16.87,41.13],["Civitavecchia",11.8,42.09],["Livorno",10.31,43.55],["Ravenna",12.2,44.42]];
+var S=[
+ {t:"Zuwara e Zawiya",x:"Due città della costa libica, a ovest di Tripoli. Da qui hanno detto di essere partite le persone soccorse su altri tre gommoni arrivati a Lampedusa nelle ore del naufragio di questa notte.",z:"lib",f:0},
+ {t:"La Libia, primo punto di partenza",x:"Nel 2026 dalla Libia sono arrivate in Italia 23.037 persone, tre su quattro di tutti gli sbarchi. Un anno fa erano 57.182: sei su dieci in meno.",z:"lib",f:0},
+ {t:"Le partenze bloccate",x:"Secondo il Viminale, nei primi sei mesi del 2026 sono state bloccate 20.157 partenze verso l’Italia.",z:"lib",f:.08},
+ {t:"In mare aperto",x:"Tra Zuwara e Lampedusa ci sono circa 290 chilometri in linea d’aria.",z:"mid",f:.5},
+ {t:"La rotta più letale",x:"Sulla rotta del Mediterraneo centrale l’Oim ha registrato 1.186 morti e dispersi nel 2026, quasi quanti un anno fa con metà delle partenze: uno ogni 26 persone arrivate.",z:"mid",f:.75},
+ {t:"Lampedusa",x:"Questa notte un gommone ha urtato gli scogli di Cala Maluk: almeno 14 morti, sei dei quali bambini tra i 5 e i 10 anni. I superstiti sono 32, tutti adulti.",z:"lam",f:1},
+ {t:"Dove si sbarca",x:"Lampedusa resta il primo approdo. Secondo l’Unhcr gli altri principali porti di sbarco del 2026 sono Pozzallo, Augusta, Pantelleria e Sant’Antioco, in Sardegna, dove arriva chi parte dall’Algeria, e più a nord Taranto, Bari, Civitavecchia, Livorno e Ravenna.",z:"ita",f:1}];
+var i=0,W=0,proj,svg,boat,route;
+$("#dots").innerHTML=S.map(function(s){return "<button type='button' aria-label='"+s.t+"'></button>"}).join("");
+var EXT={lib:[[9.5,31.8],[15.5,36.2]],mid:[[9.5,31.8],[16,37.5]],lam:[[11.2,34.6],[13.8,36.2]],ita:[[7,34.8],[19,45]]};
+function draw(w){W=w;render(false)}
+function render(anim){var narrow=W<520,mw=narrow?W:Math.round(W*.58),h=narrow?320:380,box=d3.select("#map").html("");
+ var s=S[i];proj=d3.geoMercator().fitExtent([[10,10],[mw-10,h-10]],{type:"MultiPoint",coordinates:EXT[s.z]});var path=d3.geoPath(proj);
+ svg=box.append("svg").attr("width",mw).attr("height",h);svg.append("rect").attr("width",mw).attr("height",h).style("fill","var(--sea)");
+ svg.append("g").selectAll("path").data(geo.features).join("path").attr("d",path).style("fill",function(f){return f.properties.n==="Italy"?"var(--land-hi)":f.properties.n==="Libya"?"var(--land-lib)":"var(--land)"}).style("stroke","var(--bg)").style("stroke-width",.6);
+ var a=proj(Z),b=proj(L),c=[(a[0]+b[0])/2+(b[1]-a[1])*.12,(a[1]+b[1])/2];
+ route=svg.append("path").attr("d","M"+a+"Q"+c+" "+b).style("fill","none").style("stroke","var(--ink-2)").style("stroke-dasharray","4 4").style("stroke-width",1.5);
+ if(s.z==="ita"){PORTI.forEach(function(p,k){var q=proj([p[1],p[2]]);svg.append("circle").attr("cx",q[0]).attr("cy",q[1]).attr("r",k===0?9:4.5).style("fill","var(--blue)").style("opacity",.85).attr("class","pop").style("animation-delay",k*.12+"s");svg.append("text").attr("x",q[0]+(k===0?12:7)).attr("y",q[1]+4).attr("class","lab").text(p[0])})}
+ else{[["Zuwara",Z,-1],["Zawiya",ZA,1],["Lampedusa",L,1]].forEach(function(p){var q=proj(p[1]);svg.append("circle").attr("cx",q[0]).attr("cy",q[1]).attr("r",4).style("fill",p[0]==="Lampedusa"?"var(--blue)":"var(--red)");svg.append("text").attr("x",q[0]+(p[2]<0?-7:7)).attr("y",q[1]+(p[0]==="Zawiya"?14:-6)).attr("text-anchor",p[2]<0?"end":"start").attr("class","lab").text(p[0])})}
+ if(s.z==="lib"&&i===2){var q=proj(Z);for(var k=0;k<6;k++)svg.append("circle").attr("cx",q[0]+8+k*6).attr("cy",q[1]-16-(k%2)*5).attr("r",2.5).style("fill","var(--grey-3)").attr("class","pop").style("animation-delay",k*.1+"s");svg.append("path").attr("d","M"+(q[0]+4)+","+(q[1]-26)+"h42").style("stroke","var(--red)").style("stroke-width",2).attr("class","pop")}
+ boat=svg.append("g").html("<g transform='translate(-12 -9)'><path d='M1 9h22l-3 5H4z' style='fill:#9aa3ad'/><circle cx='6' cy='6' r='2.2' style='fill:#f08c2e'/><circle cx='11' cy='5' r='2.2' style='fill:#f08c2e'/><circle cx='16' cy='6' r='2.2' style='fill:#f08c2e'/></g>");
+ var L0=route.node().getTotalLength(),from=anim?(S[anim.prev]||s).f:s.f;
+ if(s.z==="ita"){boat.style("display","none")}
+ function place(f){var pt=route.node().getPointAtLength(f*L0);boat.attr("transform","translate("+pt.x+","+pt.y+")")}
+ if(anim&&!R.reduced&&from!==s.f){var t0=null;(function go(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/1400);place(from+(s.f-from)*d3.easeCubicInOut(k));if(k<1)requestAnimationFrame(go)})(performance.now())}else place(s.f);
+ $("#card").innerHTML="<small>Tappa "+(i+1)+" di "+S.length+"</small><b>"+s.t+"</b><p>"+s.x+"</p>";$("#card").classList.remove("in");void $("#card").offsetWidth;$("#card").classList.add("in");
+ [].forEach.call(document.querySelectorAll("#dots button"),function(d,j){d.classList.toggle("on",j===i);d.onclick=function(){go(j)}});
+ $("#prev").disabled=i===0;$("#next").disabled=i===S.length-1;R.scheduleHeight()}
+function go(k){var p=i;i=Math.max(0,Math.min(S.length-1,k));render({prev:p})}
+R.responsive(".vg",function(w){draw(w)});
+$("#prev").onclick=function(){go(i-1)};$("#next").onclick=function(){go(i+1)};
+}).catch(function(e){R.fail("#map",e)});
+})();
+</script>
+</body>
+</html>
