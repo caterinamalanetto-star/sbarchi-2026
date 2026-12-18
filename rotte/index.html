@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dalla Libia partono sei migranti su dieci in meno, crescono le partenze dall’Algeria – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/extra.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>.map{margin-top:12px;border-radius:12px;overflow:hidden}:root{--sea:#e8f0fb;--land:#d9dbde;--land-hi:#c3c7cc}:root[data-theme="dark"]{--sea:#16212e;--land:#2c2e30;--land-hi:#3a3d41}
+.lab{font:12px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px}.seg--small{margin-top:8px}.seg--small button{padding:4px 12px;font-size:12px}</style>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">Dalla Libia partono sei migranti su dieci in meno, crescono le partenze dall’Algeria</h1><p class="r-sub">Persone arrivate in Italia per Paese di partenza, dal 1° gennaio al 13 dicembre. Nella seconda vista, gli attraversamenti irregolari verso l’Ue per rotta, gennaio-novembre 2026</p></header>
+<div class="seg" id="view"><button data-v="it" aria-pressed="true">Le partenze verso l’Italia</button><button data-v="ue" aria-pressed="false">Le rotte verso l’Europa</button></div>
+<div class="seg seg--small" id="yr"><button data-y="2025" aria-pressed="false">2025</button><button data-y="2026" aria-pressed="true">2026</button></div>
+<div id="map" class="map"></div>
+<p class="detail" id="det" aria-live="polite"></p>
+<p class="r-note" id="note"></p>
+<footer class="r-foot"><span>Fonte: Unhcr, Italy weekly sea arrivals update al 13 dicembre 2026; Frontex, comunicato dell’11 dicembre 2026</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar,$=function(s){return document.querySelector(s)};
+Promise.all([fetch("../data/mediterraneo.json").then(function(r){return r.json()}),R.loadCSV("../data/partenze.csv"),R.loadCSV("../data/rotte-ue.csv")]).then(function(res){
+var geo=res[0],P=res[1],U=res[2],view="it",yr="2026",raf=null,dots=[];
+function stop(){if(raf)cancelAnimationFrame(raf);raf=null}
+function draw(w){stop();var box=d3.select("#map").html(""),narrow=w<520,h=view==="it"?(narrow?360:430):(narrow?380:440);
+ var ext=view==="it"?[[5.5,30.6],[29.5,46.2]]:[[-19,12.5],[37,46.5]];
+ var proj=d3.geoMercator().fitExtent([[0,0],[w,h]],{type:"MultiPoint",coordinates:ext}),path=d3.geoPath(proj);
+ var svg=box.append("svg").attr("width",w).attr("height",h).attr("role","img").attr("aria-label",view==="it"?"Mappa delle partenze verso l’Italia: Libia 23.037 nel 2026 contro 57.182 nel 2025":"Mappa delle rotte verso l’Ue nel 2026");
+ svg.append("rect").attr("width",w).attr("height",h).style("fill","var(--sea)");
+ svg.append("g").selectAll("path").data(geo.features).join("path").attr("d",path).style("fill",function(f){return f.properties.n==="Italy"?"var(--land-hi)":"var(--land)"}).style("stroke","var(--bg)").style("stroke-width",.6);
+ var arcs=svg.append("g"),lab=svg.append("g"),dg=svg.append("g");dots=[];
+ var items=view==="it"?P.map(function(r){var v=R.num(r[yr]),o=R.num(r[yr==="2026"?"2025":"2026"]);return {n:r.Paese,v:v,a:R.num(r["2025"]),b:R.num(r["2026"]),p1:[R.num(r.Lon),R.num(r.Lat)],p2:[R.num(r.ArrivoLon),R.num(r.ArrivoLat)],to:r.Arrivo,up:R.num(r["2026"])>R.num(r["2025"])}}):
+  U.map(function(r){var v=R.num(r.Variazione);return {n:r.Rotta,v:R.num(r.Attraversamenti),c:v,p1:[R.num(r.Lon1),R.num(r.Lat1)],p2:[R.num(r.Lon2),R.num(r.Lat2)],from:r.Da,to:r.Verso,naz:r.Nazionalita,up:v>0}});
+ var mx=view==="it"?57182:45000;
+ items.forEach(function(it,i){var a=proj(it.p1),b=proj(it.p2),mxp=[(a[0]+b[0])/2,(a[1]+b[1])/2],dx=b[0]-a[0],dy=b[1]-a[1],c=[mxp[0]-dy*.25,mxp[1]+dx*.25];
+  var d="M"+a[0]+","+a[1]+"Q"+c[0]+","+c[1]+" "+b[0]+","+b[1],col=it.up?"var(--red)":"var(--blue)";
+  var sw=Math.max(1.5,Math.sqrt(it.v/mx)*14);
+  var p=arcs.append("path").attr("d",d).style("fill","none").style("stroke",col).style("stroke-opacity",.25).style("stroke-width",sw).style("stroke-linecap","round");
+  arcs.append("circle").attr("cx",a[0]).attr("cy",a[1]).attr("r",4).style("fill",col);
+  var L=p.node().getTotalLength(),n=Math.max(1,Math.round(it.v/(view==="it"?1500:1500)));
+  for(var k=0;k<n;k++)dots.push({node:dg.append("circle").attr("r",narrow?2:2.6).style("fill",col).node(),p:p.node(),L:L,o:k/n,s:.00006+(i%2)*.00001});
+  var lx=a[0],ly=a[1],anchor="middle",dyl=18;
+  if(view==="it"){if(it.n==="Turchia"){anchor="end";lx-=8;dyl=-12}if(it.n==="Algeria"){dyl=22}}else{if(it.n==="Africa occidentale"){anchor="start";lx+=8;dyl=4}if(it.n==="Mediterraneo occidentale"){dyl=24}if(it.n==="Mediterraneo centrale"){anchor="end";lx-=10;dyl=4}if(it.n==="Mediterraneo orientale"){anchor="start";lx+=10;dyl=4}}
+  var t=lab.append("text").attr("x",lx).attr("y",ly+dyl).attr("text-anchor",anchor).attr("class","lab");
+  t.append("tspan").style("font-weight",700).text(it.n);
+  t.append("tspan").attr("x",lx).attr("dy","1.15em").attr("text-anchor",anchor).text(view==="it"?R.fmt(it.v):("circa "+R.fmt(it.v)+" ("+(it.c>0?"+":"")+it.c+"%)"));
+  var hit=arcs.append("path").attr("d",d).style("fill","none").style("stroke","transparent").style("stroke-width",22).style("cursor","pointer");
+  hit.on("pointerenter click",function(){info(it)});
+ });
+ info(items[view==="it"?0:2]);
+ var t0=null;function tick(t){if(!t0)t0=t;var e=t-t0;dots.forEach(function(o){var f=(o.o+e*o.s)%1,pt=o.p.getPointAtLength(f*o.L);o.node.setAttribute("cx",pt.x);o.node.setAttribute("cy",pt.y);o.node.style.opacity=f<.08?f/.08:f>.92?(1-f)/.08:1});raf=requestAnimationFrame(tick)}
+ if(R.reduced){tick(0);stop()}else raf=requestAnimationFrame(tick);
+ $("#note").textContent=view==="it"?"Ogni pallino in movimento rappresenta circa 1.500 persone. Arrivi stimati dall’Unhcr sulla base dei dati del Viminale.":"Ogni pallino rappresenta circa 1.500 attraversamenti. Dati preliminari Frontex: la stessa persona può essere contata più volte.";
+ R.scheduleHeight();
+}
+function info(it){$("#det").innerHTML=view==="it"?"<b>"+it.n+"</b>: "+R.fmt(it.b)+" persone arrivate nel 2026, contro "+R.fmt(it.a)+" nel 2025 ("+(it.b>it.a?"+":"")+Math.round((it.b/it.a-1)*100)+"%). Approdo principale: "+it.to+".":"<b>"+it.n+"</b>, da "+it.from+" verso "+it.to+": circa "+R.fmt(it.v)+" attraversamenti, "+(it.c>0?"+":"")+it.c+"% rispetto al 2025. Nazionalità più frequenti: "+it.naz+"."}
+var W=0;function redraw(){draw(W)}
+R.responsive("#map",function(w){W=w;draw(w)});
+[].forEach.call(document.querySelectorAll("#view button"),function(b){b.onclick=function(){view=b.dataset.v;[].forEach.call(document.querySelectorAll("#view button"),function(o){o.setAttribute("aria-pressed",o===b)});$("#yr").style.display=view==="it"?"":"none";redraw()}});
+[].forEach.call(document.querySelectorAll("#yr button"),function(b){b.onclick=function(){yr=b.dataset.y;[].forEach.call(document.querySelectorAll("#yr button"),function(o){o.setAttribute("aria-pressed",o===b)});redraw()}});
+}).catch(function(e){R.fail("#map",e)});
+})();
+</script>
+</body>
+</html>

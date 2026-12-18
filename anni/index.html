@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sbarchi, il 2026 è l’anno con meno arrivi dal 2019 – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/extra.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>.art .wave{fill:none;stroke:var(--blue-4);stroke-width:2;stroke-linecap:round;animation:wave 6s linear infinite}@keyframes wave{to{transform:translateX(40px)}}.art .rock{transform-box:fill-box;transform-origin:50% 100%;animation:rock 3s ease-in-out infinite}@keyframes rock{25%{transform:translateY(-2px) rotate(-3deg)}75%{transform:translateY(1px) rotate(3deg)}}</style>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">Sbarchi, il 2026 è l’anno con meno arrivi dal 2019</h1><p class="r-sub">Persone arrivate in Italia via mare per anno. Il 2026 è aggiornato al 18 dicembre</p></header>
+<svg class='art' viewBox='0 0 320 92' aria-hidden='true'><g transform='translate(40 60)'><g class='rock' style='animation-delay:0s'><circle cx='8' cy='-6' r='3' style='fill:var(--blue-3)'/><circle cx='15' cy='-6' r='3' style='fill:var(--blue-3)'/><circle cx='22' cy='-6' r='3' style='fill:var(--blue-3)'/><circle cx='29' cy='-6' r='3' style='fill:var(--blue-3)'/><path d='M0 0h40l-5 9H5z' style='fill:var(--grey-4)'/></g></g><g transform='translate(150 64)'><g class='rock' style='animation-delay:0.8s'><circle cx='8' cy='-6' r='3' style='fill:var(--grey-3)'/><circle cx='15' cy='-6' r='3' style='fill:var(--grey-3)'/><circle cx='22' cy='-6' r='3' style='fill:var(--grey-3)'/><path d='M0 0h33l-5 9H5z' style='fill:var(--grey-4)'/></g></g><g transform='translate(240 58)'><g class='rock' style='animation-delay:0.4s'><circle cx='8' cy='-6' r='3' style='fill:var(--blue-4)'/><circle cx='15' cy='-6' r='3' style='fill:var(--blue-4)'/><circle cx='22' cy='-6' r='3' style='fill:var(--blue-4)'/><circle cx='29' cy='-6' r='3' style='fill:var(--blue-4)'/><circle cx='36' cy='-6' r='3' style='fill:var(--blue-4)'/><path d='M0 0h47l-5 9H5z' style='fill:var(--grey-4)'/></g></g><path class='wave' style='animation-delay:0.0s' d='M-40 68q10 -4 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0' /><path class='wave' style='animation-delay:-1.3s' d='M-40 75q10 -4 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0' /><path class='wave' style='animation-delay:-2.6s' d='M-40 82q10 -4 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0' /></svg><div class="r-big"><span class="r-big__num" id="bn">30.648</span><span class="r-big__label">persone sbarcate dal 1° gennaio al 18 dicembre 2026, meno della metà delle 65.644 dello stesso periodo del 2025</span></div>
+<div id="chart" class="r-chart"></div>
+<p class="detail" id="det" aria-live="polite">Passa sopra un anno o toccalo per il dato.</p>
+<footer class="r-foot"><span>Fonte: Ministero dell’Interno, Cruscotto statistico giornaliero al 18 dicembre 2026</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar,$=function(s){return document.querySelector(s)};
+R.loadCSV("../data/anni.csv").then(function(rows){
+var d=rows.map(function(r){return {y:r.Anno,v:R.num(r.Sbarchi),p:!!r.Nota}});
+R.countUp(d3.select("#bn"),d[d.length-1].v,function(v){return R.fmt(v)},"play");
+R.responsive("#chart",function(w,phase){
+ var narrow=w<520,h=narrow?300:340,m={t:24,r:4,b:26,l:4},box=d3.select("#chart").html("");
+ var svg=box.append("svg").attr("width",w).attr("height",h).attr("role","img").attr("aria-label","Sbarchi in Italia dal 2014: massimo di 181.436 nel 2016, 30.648 nel 2026 al 18 dicembre");
+ var x=d3.scaleBand().domain(d.map(function(r){return r.y})).range([m.l,w-m.r]).paddingInner(.22),y=d3.scaleLinear().domain([0,190000]).range([h-m.b,m.t]);
+ [50000,100000,150000].forEach(function(t){svg.append("line").attr("class","grid").attr("x1",m.l).attr("x2",w-m.r).attr("y1",y(t)).attr("y2",y(t));svg.append("text").attr("class","tick").attr("x",m.l).attr("y",y(t)-4).text(R.fmt(t))});
+ var defs=svg.append("defs");defs.append("pattern").attr("id","hatch").attr("width",5).attr("height",5).attr("patternUnits","userSpaceOnUse").attr("patternTransform","rotate(45)").append("rect").attr("width",2).attr("height",5).style("fill","var(--red)");
+ var g=svg.selectAll("g.b").data(d).join("g").attr("class","b").style("cursor","pointer");
+ var bars=g.append("path").style("fill",function(r){return r.p?"var(--red)":r.y==="2016"?"var(--blue)":"var(--grey-4)"});
+ R.enter(bars,phase,function(s){s.attr("d",function(r){return R.barPathV(x(r.y),y(0),x.bandwidth(),0,2)})},function(s){s.attr("d",function(r){return R.barPathV(x(r.y),y(r.v),x.bandwidth(),y(0)-y(r.v),2)})});
+ g.filter(function(r){return r.p||r.y==="2016"||(!narrow&&(r.y==="2019"||r.y==="2023"))}).append("text").attr("class","val-label").attr("x",function(r){return x(r.y)+x.bandwidth()/2}).attr("y",function(r){return y(r.v)-6}).attr("text-anchor","middle").style("font-size","11px").text(function(r){return R.fmt(r.v)});
+ g.append("text").attr("x",function(r){return x(r.y)+x.bandwidth()/2}).attr("y",h-8).attr("text-anchor","middle").style("font-size","11px").style("fill","var(--ink-2)").text(function(r,i){return narrow?(i%2===0||r.p?"’"+r.y.slice(2):""):r.y});
+ g.append("rect").attr("x",function(r){return x(r.y)}).attr("width",x.bandwidth()).attr("y",0).attr("height",h).style("fill","transparent");
+ g.on("pointerenter click",function(e,r){g.style("opacity",function(o){return o===r?1:.35});$("#det").innerHTML="<b>"+r.y+"</b>: "+R.fmt(r.v)+" persone sbarcate"+(r.p?", dato aggiornato al 18 dicembre":"")+"."});
+ svg.on("pointerleave",function(){g.style("opacity",1)});
+});
+}).catch(function(e){R.fail("#chart",e)});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nessun mese del 2026 ha superato i 4 mila sbarchi – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/extra.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>.legend{display:flex;gap:16px;font-size:13px;margin-top:14px}.legend i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle}.halo{paint-order:stroke;stroke:var(--bg);stroke-width:3px}</style>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">Nessun mese del 2026 ha superato i 4 mila sbarchi</h1><p class="r-sub">Persone arrivate in Italia via mare, mese per mese. Il dato di dicembre 2026 non è ancora chiuso</p></header>
+<div class="legend"><span><i style="background:var(--red)"></i>2026</span><span><i style="background:var(--grey-2)"></i>2025</span><span><i style="background:var(--grey-4)"></i>2024</span></div>
+<div id="chart" class="r-chart"></div>
+<p class="detail" id="det" aria-live="polite">Passa sopra il grafico per vedere i tre anni a confronto.</p>
+<footer class="r-foot"><span>Fonte: Ministero dell’Interno, Cruscotto statistico giornaliero al 18 dicembre 2026</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar,$=function(s){return document.querySelector(s)};
+R.loadCSV("../data/mesi.csv").then(function(rows){
+var Y=["2024","2025","2026"],col={"2024":"var(--grey-4)","2025":"var(--grey-2)","2026":"var(--red)"},M=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+R.responsive("#chart",function(w,phase){
+ var narrow=w<520,h=narrow?280:330,m={t:20,r:narrow?8:40,b:26,l:4},box=d3.select("#chart").html("");
+ var svg=box.append("svg").attr("width",w).attr("height",h).attr("role","img").attr("aria-label","Sbarchi mensili 2024, 2025 e 2026: nel 2026 il mese più alto è ottobre con 3.917");
+ var x=d3.scalePoint().domain(d3.range(12)).range([m.l+10,w-m.r]),y=d3.scaleLinear().domain([0,9000]).range([h-m.b,m.t]);
+ [2000,4000,6000,8000].forEach(function(t){svg.append("line").attr("class","grid").attr("x1",m.l).attr("x2",w-m.r+(narrow?0:30)).attr("y1",y(t)).attr("y2",y(t));svg.append("text").attr("class","tick").attr("x",m.l).attr("y",y(t)-4).text(R.fmt(t))});
+ svg.append("line").attr("x1",m.l).attr("x2",w-m.r).attr("y1",y(4000)).attr("y2",y(4000)).style("stroke","var(--red)").style("stroke-dasharray","3 3").style("opacity",.6);
+ rows.forEach(function(r,i){svg.append("text").attr("x",x(i)).attr("y",h-8).attr("text-anchor","middle").style("font-size","11px").style("fill","var(--ink-2)").text(narrow?r.Mese[0].toUpperCase():r.Mese)});
+ Y.forEach(function(yr,k){var pts=rows.map(function(r,i){return [i,R.num(r[yr])]}).filter(function(p){return p[1]!=null});
+  var line=d3.line().x(function(p){return x(p[0])}).y(function(p){return y(p[1])}).curve(d3.curveMonotoneX);
+  var p=svg.append("path").attr("d",line(pts)).style("fill","none").style("stroke",col[yr]).style("stroke-width",yr==="2026"?3:2);
+  if(phase==="pre"||phase==="play"){var L=p.node().getTotalLength();p.attr("stroke-dasharray",L).attr("stroke-dashoffset",L);if(phase==="play")p.transition().delay(k*300).duration(900).ease(d3.easeCubicOut).attr("stroke-dashoffset",0)}
+  var last=pts[pts.length-1];if(!narrow)svg.append("text").attr("x",x(last[0])+6).attr("y",y(last[1])+4).style("font-size","12px").style("font-weight",700).style("fill",col[yr]).text(yr);
+ });
+ svg.append("text").attr("x",x(8)).attr("y",y(8315)-8).attr("text-anchor","middle").style("font-size","11px").style("fill","var(--ink-2)").attr("class","halo").text("8.315 a settembre 2025");
+ var cross=svg.append("line").attr("y1",m.t).attr("y2",h-m.b).style("stroke","var(--ink)").style("stroke-width",.75).style("opacity",0),dots=svg.append("g");
+ svg.append("rect").attr("x",0).attr("y",0).attr("width",w).attr("height",h).style("fill","transparent").on("pointermove click",function(e){var px=d3.pointer(e)[0],i=d3.minIndex(d3.range(12),function(j){return Math.abs(x(j)-px)}),r=rows[i];
+  cross.attr("x1",x(i)).attr("x2",x(i)).style("opacity",1);dots.html("");Y.forEach(function(yr){var v=R.num(r[yr]);if(v!=null)dots.append("circle").attr("cx",x(i)).attr("cy",y(v)).attr("r",4).style("fill",col[yr]).style("stroke","var(--bg)").style("stroke-width",1.5)});
+  $("#det").innerHTML="<b>"+M[i]+"</b>: "+Y.slice().reverse().map(function(yr){var v=R.num(r[yr]);return yr+" <b>"+(v==null?"dato non ancora chiuso":R.fmt(v))+"</b>"}).join(" · ")});
+});
+}).catch(function(e){R.fail("#chart",e)});
+})();
+</script>
+</body>
+</html>

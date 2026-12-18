@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meno partenze, quasi gli stessi morti: uno ogni 26 arrivati – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/extra.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>.ratio{margin-top:16px;display:grid;gap:16px}.rr{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:center}@media (max-width:519px){.rr{grid-template-columns:1fr}}
+.rr__l b{display:block;font:700 15px var(--sans)}.rr__l span{display:block;font-size:14px}.rr__l span b{display:inline;font-size:22px}.rr__l small{color:var(--ink-2);font-size:12px}
+.rr__d{display:flex;flex-wrap:wrap;gap:4px}.rr__d i{width:10px;height:10px;border-radius:50%;background:var(--grey-5);box-shadow:inset 0 0 0 1px var(--grey-4)}.rr__d i.x{background:var(--ink);box-shadow:none}
+.legend{display:flex;gap:16px;font-size:13px;margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:2px}.halo{paint-order:stroke;stroke:var(--bg);stroke-width:3px}</style>
+</head>
+<body>
+<main class="radar">
+<header><h1 class="r-title">Meno partenze, quasi gli stessi morti: uno ogni 26 arrivati</h1><p class="r-sub">Morti e dispersi sulla rotta del Mediterraneo centrale in rapporto agli sbarchi in Italia, dal 1° gennaio a metà dicembre</p></header>
+<div class="ratio" id="ratio"></div>
+<p class="r-chart__head" style="margin-top:26px">Mese per mese</p><p class="r-chart__sub">Morti e dispersi registrati dall’Oim sulla rotta del Mediterraneo centrale</p>
+<div class="legend"><span><i style="background:var(--grey-4)"></i>2025</span><span><i style="background:var(--ink)"></i>2026</span></div>
+<div id="chart" class="r-chart"></div>
+<p class="detail" id="det" aria-live="polite">Passa sopra un mese per il dato.</p>
+<p class="r-note">Le cifre dell’Oim sono stime minime: molti naufragi avvengono senza superstiti e non vengono registrati. Dicembre 2026 arriva al 15. Il rapporto confronta i morti sulla rotta, contati dall’Oim, con gli sbarchi in Italia, contati dal Viminale.</p>
+<footer class="r-foot"><span>Fonte: Oim, Missing Migrants Project (dati al 15 dicembre 2026); ministero dell’Interno, Cruscotto statistico al 18 dicembre 2026</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar,$=function(s){return document.querySelector(s)};
+R.loadCSV("../data/morti.csv").then(function(rows){
+var M=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+$("#ratio").innerHTML=[["2025",54,"1.206 morti e dispersi, 65.644 arrivi"],["2026",26,"1.186 morti e dispersi, 30.648 arrivi"]].map(function(r){var s="";for(var i=0;i<r[1];i++)s+="<i"+(i===0?" class='x'":"")+"></i>";return "<div class='rr'><div class='rr__l'><b>"+r[0]+"</b><span>uno ogni <b>"+r[1]+"</b> arrivati</span><small>"+r[2]+"</small></div><div class='rr__d'>"+s+"</div></div>"}).join("");
+R.responsive("#chart",function(w,phase){
+ var narrow=w<520,h=narrow?240:280,m={t:16,r:4,b:24,l:4},box=d3.select("#chart").html(""),svg=box.append("svg").attr("width",w).attr("height",h).attr("role","img").attr("aria-label","Morti e dispersi mensili nel Mediterraneo centrale: gennaio 2026 il mese più grave con 430");
+ var x0=d3.scaleBand().domain(d3.range(12)).range([m.l,w-m.r]).paddingInner(.25),x1=d3.scaleBand().domain([0,1]).range([0,x0.bandwidth()]).paddingInner(.1),y=d3.scaleLinear().domain([0,450]).range([h-m.b,m.t]);
+ [100,200,300,400].forEach(function(t){svg.append("line").attr("class","grid").attr("x1",m.l).attr("x2",w-m.r).attr("y1",y(t)).attr("y2",y(t));svg.append("text").attr("class","tick").attr("x",m.l).attr("y",y(t)-4).text(t)});
+ rows.forEach(function(r,i){[["2025","var(--grey-4)"],["2026","var(--ink)"]].forEach(function(c,k){var v=R.num(r[c[0]]),b=svg.append("path").style("fill",c[1]);R.enter(b,phase,function(s){s.attr("d",R.barPathV(x0(i)+x1(k),y(0),x1.bandwidth(),0,1))},function(s){s.attr("d",R.barPathV(x0(i)+x1(k),y(v),x1.bandwidth(),y(0)-y(v),1))},i*30)});
+  svg.append("text").attr("x",x0(i)+x0.bandwidth()/2).attr("y",h-8).attr("text-anchor","middle").style("font-size","11px").style("fill","var(--ink-2)").text(narrow?r.Mese[0].toUpperCase():r.Mese);
+  svg.append("rect").attr("x",x0(i)).attr("width",x0.bandwidth()).attr("y",0).attr("height",h).style("fill","transparent").on("pointerenter click",function(){$("#det").innerHTML="<b>"+M[i]+"</b>: "+r["2026"]+" morti e dispersi nel 2026"+(i===11?" (fino al 15 dicembre)":"")+", "+r["2025"]+" nel 2025."});
+ });
+ svg.append("text").attr("x",x0(0)+x0.bandwidth()+6).attr("y",y(430)+10).style("font-size","11px").attr("class","halo").text("430 a gennaio 2026");
+});
+}).catch(function(e){R.fail("#chart",e)});
+})();
+</script>
+</body>
+</html>

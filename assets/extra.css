@@ -1,0 +1,121 @@
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+.seg button,.chip{font:600 13px var(--sans);color:var(--ink);background:transparent;border:1px solid var(--grey-light);border-radius:999px;padding:8px 14px;cursor:pointer;text-align:left}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.chip:focus-visible,.spec:focus-visible,.row:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.rows{margin-top:16px}
+.row{display:grid;grid-template-columns:minmax(0,42%) 1fr;gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule);font-size:13px;line-height:1.3;cursor:pointer;transition:opacity .18s}
+.track{position:relative;height:22px}
+.bar{position:absolute;top:3px;height:16px;transition:width .7s cubic-bezier(.2,.8,.2,1),left .7s cubic-bezier(.2,.8,.2,1)}
+.val{position:absolute;top:3px;font-weight:600;font-size:12px;line-height:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rows:hover .row{opacity:.4}.rows:hover .row:hover{opacity:1}
+.detail{font-size:13px;line-height:1.45;margin:12px 0 0;min-height:3em;border-left:3px solid var(--blue);padding-left:10px}
+.people{display:block;width:100%;height:auto}
+.people g{transition:fill .35s,opacity .25s}
+@media (max-width:519px){.row{grid-template-columns:1fr;gap:0}}
+.lab{display:flex;align-items:center;gap:8px}
+.ic{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ic path{stroke-dasharray:1;animation:draw 1.2s ease both}
+.row.wait{opacity:0}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.art{display:block;width:100%;max-width:440px;height:auto;margin:18px auto 0;color:var(--ink);overflow:hidden}
+.art .ln{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.art .fill{fill:var(--tip-bg)}.art .thick{stroke-width:3}
+.art .type{fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:1;animation:draw 2.2s linear infinite}
+.art .f{animation:float 3s ease-in-out infinite}.art .bob{animation:float 1.8s ease-in-out infinite}
+.art .walk{animation:walk 4.2s linear infinite}.art .stop{animation:stop 4.2s linear infinite}
+.art .fly{animation:fly 3.3s ease-in-out infinite;opacity:0}
+.art .rise{transform-box:fill-box;transform-origin:bottom;animation:rise 3.6s ease-in-out infinite}
+.art .climb{animation:climb 3.6s ease-in-out infinite}
+.art .pulse{animation:blink 1.2s ease-in-out infinite}
+.art .spin,.art .spinr{animation:turn 7s linear infinite}.art .spinr{animation-direction:reverse;animation-duration:4.5s}
+.art .beat{transform-box:fill-box;transform-origin:center;animation:hb 1.4s ease-in-out infinite}
+.art .sweep{animation:sweep 6s ease-in-out infinite alternate}
+@keyframes float{50%{transform:translateY(-5px)}}
+@keyframes walk{0%{transform:translateX(0);opacity:0}10%{opacity:1}85%{opacity:1}100%{transform:translateX(228px);opacity:0}}
+@keyframes stop{0%{transform:translateX(0);opacity:0}10%{opacity:1}55%{transform:translateX(150px)}85%{transform:translateX(150px);opacity:1}100%{transform:translateX(120px);opacity:0}}
+@keyframes fly{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(46px,8px) scale(.9)}}
+@keyframes rise{0%{transform:scaleY(.5)}45%,85%{transform:scaleY(1)}100%{transform:scaleY(.5)}}
+@keyframes climb{0%{transform:translateY(44px)}60%,85%{transform:translateY(14px)}100%{transform:translateY(44px)}}
+@keyframes blink{50%{opacity:.15}}@keyframes turn{to{transform:rotate(360deg)}}@keyframes hb{15%{transform:scale(1.12)}30%{transform:scale(1)}}
+@keyframes sweep{to{transform:translateX(240px)}}
+/* ---- Natale ---- */
+.art .snow{fill:var(--grey-4);animation:snow 6s linear infinite;opacity:0}
+@keyframes snow{0%{transform:translateY(-10px);opacity:0}10%{opacity:.9}100%{transform:translateY(90px);opacity:0}}
+.art .flick{transform-box:fill-box;transform-origin:50% 100%;animation:flick .9s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scale(.8,1.15) rotate(4deg)}}
+.art .swing{transform-box:fill-box;transform-origin:50% 0;animation:swing 2.6s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.art .arc{animation:arc 3s ease-in infinite;opacity:0}
+@keyframes arc{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}50%{transform:translate(70px,-28px)}90%{opacity:1}100%{opacity:0;transform:translate(140px,8px)}}
+.art .lift{animation:lift 4s ease-in-out infinite}
+@keyframes lift{0%,40%{transform:translateY(0);opacity:1}80%{transform:translateY(-40px);opacity:0}100%{transform:translateY(0);opacity:0}}
+.art .roll{animation:roll 5s ease-in-out infinite}
+@keyframes roll{0%{transform:translateX(-90px)}40%,80%{transform:translateX(0)}100%{transform:translateX(260px)}}
+.ico{display:block;width:100%;height:100%;overflow:visible}
+.ico .o{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ico .bub{fill:var(--tip-bg);animation:bub 1.8s ease-in infinite;opacity:0}
+@keyframes bub{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+.ico .blink{animation:blink 1.2s ease-in-out infinite}
+.ico .flick{transform-box:fill-box;transform-origin:50% 100%;animation:flick .7s ease-in-out infinite alternate}
+.art .snowin{fill:#fff;animation:snowin 4s linear infinite;opacity:0}
+@keyframes snowin{0%{transform:translateY(0);opacity:0}10%{opacity:1}100%{transform:translateY(40px);opacity:.6}}
+.art .twinkle{animation:blink 1.6s ease-in-out infinite}
+.art .toast{animation:toast 5s ease-in-out infinite}
+@keyframes toast{0%,55%,100%{transform:rotate(0)}65%,80%{transform:rotate(-28deg)}}
+.art .wave{animation:wavehand 1.2s ease-in-out infinite alternate}
+@keyframes wavehand{from{transform:rotate(-12deg)}to{transform:rotate(18deg)}}
+.art .talk{animation:talk 3s ease-in-out infinite}
+@keyframes talk{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(1px) rotate(-3deg)}60%{transform:translateY(0) rotate(2deg)}}
+.art .talk{transform-box:fill-box;transform-origin:50% 100%}
+.art .steam{fill:none;stroke:var(--grey-3);stroke-width:1.500;stroke-linecap:round;animation:steam 2.4s ease-out infinite;opacity:0}
+@keyframes steam{0%{opacity:0;transform:translateY(4px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
+.art .wag{animation:wag .35s ease-in-out infinite alternate}@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+.art .flap{animation:flap 5s ease-in-out infinite}@keyframes flap{0%,10%{transform:scaleY(1)}22%,85%{transform:scaleY(-1)}100%{transform:scaleY(1)}}
+.art .coin{animation:coin 5s ease-in infinite;opacity:0}
+@keyframes coin{0%{opacity:0;transform:translate(0,0)}8%{opacity:1;transform:translate(10px,-24px)}30%{transform:translate(100px,-52px)}48%{opacity:1;transform:translate(202px,-6px)}55%,100%{opacity:0;transform:translate(202px,8px)}}
+.art .thud{transform-box:fill-box;transform-origin:50% 100%;animation:thud 5s ease-in-out infinite}
+@keyframes thud{0%,40%,70%,100%{transform:none}48%{transform:scale(1.03,.97)}54%{transform:none}}
+.art .star{transform-box:fill-box;transform-origin:center;animation:star 2.4s ease-in-out infinite}@keyframes star{50%{transform:scale(1.2) rotate(15deg)}}
+.art .lid{animation:lid 5s ease-in-out infinite}@keyframes lid{0%,30%{transform:translate(0,0) rotate(0)}45%,80%{transform:translate(18px,-18px) rotate(20deg)}95%,100%{transform:translate(0,0) rotate(0)}}
+.art .sparkle{animation:sparkle 5s ease-in-out infinite;opacity:0}@keyframes sparkle{0%,40%{opacity:0}50%,75%{opacity:1}85%,100%{opacity:0}}
+.art .glow{animation:glow 2s ease-in-out infinite}@keyframes glow{50%{fill:#fff3c4}}
+.art .rays{animation:blink 2s ease-in-out infinite}
+.art .dial{animation:turn 1.2s linear infinite}
+.art .pass{animation:pass 15s linear infinite;transform:translateX(-90px)}.art .pass.slow{animation-name:passslow}
+@keyframes pass{0%{transform:translateX(-90px)}33%,100%{transform:translateX(410px)}}
+@keyframes passslow{0%{transform:translateX(-90px)}40%,100%{transform:translateX(410px)}}
+.art .legA{animation:leg .5s ease-in-out infinite alternate}.art .legB{animation:leg .5s ease-in-out infinite alternate-reverse}
+.art .slow .legA,.art .slow .legB{animation-duration:.7s}
+@keyframes leg{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.art .bob2{animation:bob2 .5s ease-in-out infinite alternate}@keyframes bob2{to{transform:translateY(-1.500px)}}
+.art .wheel{animation:turn .6s linear infinite}
+.art .swingarm{animation:leg .5s ease-in-out infinite alternate-reverse}
+.art .canestep{animation:cane .7s ease-in-out infinite alternate}@keyframes cane{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){.art .pass{transform:translateX(120px)}.art .coin,.art .steam,.art .sparkle{opacity:0}}
+.art.v2 .ln{stroke:rgba(0,0,0,.16);stroke-width:1}
+.art.v2 .ln.thick{stroke-width:2.5}
+.art.v2 .floor{fill:var(--grey-5)}
+.art.v2 .shadow{fill:#000;opacity:.08}
+:root[data-theme="dark"] .art.v2 .ln{stroke:rgba(255,255,255,.18)}
+:root[data-theme="dark"] .art.v2 .shadow{fill:#000;opacity:.3}
+.art.v3{max-width:480px}.art.v3 .shadow{fill:#2e2a4f;opacity:.12}
+.art .swingarm2{animation:leg .5s ease-in-out infinite alternate}
+.art .steam{stroke:#a9a4b8}
+.art.v4{max-width:480px}.art.v4 .shadow{fill:var(--ink);opacity:.06}
+.art.v4 .snowin{fill:var(--grey-3)}
+.art.v4 text{fill:var(--ink)!important}
+.art.v4 .twinkle{animation:twinkle4 1.6s ease-in-out infinite}
+@keyframes twinkle4{50%{fill:var(--red-4)}}
+.art .tobag{animation:tobag 3.6s ease-in infinite;opacity:0}
+@keyframes tobag{0%{opacity:0;transform:translate(0,0)}10%{opacity:1;transform:translate(10px,-14px)}45%{transform:translate(84px,-34px)}80%{opacity:1;transform:translate(166px,6px)}92%,100%{opacity:0;transform:translate(166px,20px)}}
+.art .drink{animation:drink 4.5s ease-in-out infinite}
+@keyframes drink{0%,25%,85%,100%{transform:rotate(0)}40%,70%{transform:rotate(-72deg)}}
+.art .tilt{animation:tilt 4.5s ease-in-out infinite}
+@keyframes tilt{0%,30%,80%,100%{transform:rotate(0)}45%,65%{transform:rotate(-35deg)}}
+.art .eat{animation:eat 2.2s ease-in-out infinite}
+@keyframes eat{0%,100%{transform:rotate(28deg)}20%{transform:rotate(28deg)}50%,62%{transform:rotate(-62deg)}}
+.art .food{animation:food 2.2s linear infinite}@keyframes food{0%,10%{opacity:0}20%,50%{opacity:1}56%,100%{opacity:0}}
+.art .gesture{animation:gesture 1.4s ease-in-out infinite alternate}
+@keyframes gesture{from{transform:rotate(10deg)}to{transform:rotate(-25deg)}}
+
+line.grid{stroke:var(--rule);stroke-width:1;shape-rendering:crispEdges}text.tick{font-size:11px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
